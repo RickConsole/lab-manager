@@ -11,11 +11,13 @@ from .lab_operations import LabManager
 
 @click.group()
 @click.option('--profile', default='default', help='AWS profile name (default: default)')
+@click.option('--region', default=None, help='AWS region (overrides profile default)')
 @click.pass_context
-def cli(ctx, profile):
+def cli(ctx, profile, region):
     """AWS Lab Manager - Manage EC2 lab instances by tags."""
     ctx.ensure_object(dict)
     ctx.obj['profile'] = profile
+    ctx.obj['region'] = region
 
 
 @cli.command()
@@ -23,12 +25,14 @@ def cli(ctx, profile):
 def list(ctx):
     """List all available labs with their instance counts and states."""
     profile = ctx.obj['profile']
+    region = ctx.obj['region']
     
     try:
-        client = AWSClient(profile_name=profile)
+        client = AWSClient(profile_name=profile, region_name=region)
         manager = LabManager(client)
         
-        click.echo(f"\n{Fore.CYAN}Fetching labs from AWS (profile: {profile})...{Style.RESET_ALL}\n")
+        region_info = f" region: {region}," if region else ""
+        click.echo(f"\n{Fore.CYAN}Fetching labs from AWS (profile: {profile},{region_info})...{Style.RESET_ALL}\n")
         labs = manager.list_labs()
         
         output = manager.format_lab_list(labs)
@@ -51,12 +55,14 @@ def list(ctx):
 def status(ctx, lab_name):
     """Show detailed status of instances in a specific lab."""
     profile = ctx.obj['profile']
+    region = ctx.obj['region']
     
     try:
-        client = AWSClient(profile_name=profile)
+        client = AWSClient(profile_name=profile, region_name=region)
         manager = LabManager(client)
         
-        click.echo(f"\n{Fore.CYAN}Fetching status for lab '{lab_name}' (profile: {profile})...{Style.RESET_ALL}\n")
+        region_info = f" region: {region}," if region else ""
+        click.echo(f"\n{Fore.CYAN}Fetching status for lab '{lab_name}' (profile: {profile},{region_info})...{Style.RESET_ALL}\n")
         status_list = manager.get_lab_status(lab_name)
         
         if not status_list:
@@ -83,12 +89,14 @@ def status(ctx, lab_name):
 def start(ctx, lab_name):
     """Start all instances in a specific lab."""
     profile = ctx.obj['profile']
+    region = ctx.obj['region']
     
     try:
-        client = AWSClient(profile_name=profile)
+        client = AWSClient(profile_name=profile, region_name=region)
         manager = LabManager(client)
         
-        click.echo(f"\n{Fore.CYAN}Starting lab '{lab_name}' (profile: {profile})...{Style.RESET_ALL}\n")
+        region_info = f" region: {region}," if region else ""
+        click.echo(f"\n{Fore.CYAN}Starting lab '{lab_name}' (profile: {profile},{region_info})...{Style.RESET_ALL}\n")
         
         result = manager.start_lab(lab_name)
         
@@ -117,9 +125,10 @@ def start(ctx, lab_name):
 def stop(ctx, lab_name, force):
     """Stop all instances in a specific lab."""
     profile = ctx.obj['profile']
+    region = ctx.obj['region']
     
     try:
-        client = AWSClient(profile_name=profile)
+        client = AWSClient(profile_name=profile, region_name=region)
         manager = LabManager(client)
         
         # Get instances to confirm what will be stopped
@@ -152,7 +161,8 @@ def stop(ctx, lab_name, force):
                 click.echo(f"{Fore.YELLOW}Operation cancelled{Style.RESET_ALL}")
                 return
         
-        click.echo(f"\n{Fore.CYAN}Stopping lab '{lab_name}' (profile: {profile})...{Style.RESET_ALL}\n")
+        region_info = f" region: {region}," if region else ""
+        click.echo(f"\n{Fore.CYAN}Stopping lab '{lab_name}' (profile: {profile},{region_info})...{Style.RESET_ALL}\n")
         
         result = manager.stop_lab(lab_name)
         

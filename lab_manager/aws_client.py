@@ -7,20 +7,22 @@ from botocore.exceptions import ClientError, ProfileNotFound, NoCredentialsError
 class AWSClient:
     """Wrapper for AWS EC2 client with profile support."""
     
-    def __init__(self, profile_name='default'):
+    def __init__(self, profile_name='default', region_name=None):
         """
         Initialize AWS EC2 client.
         
         Args:
             profile_name: AWS profile name from ~/.aws/credentials (default: 'default')
+            region_name: AWS region name (optional, overrides profile's default region)
         
         Raises:
             ProfileNotFound: If the specified profile doesn't exist
             NoCredentialsError: If no credentials are found
         """
         self.profile_name = profile_name
+        self.region_name = region_name
         try:
-            session = boto3.Session(profile_name=profile_name)
+            session = boto3.Session(profile_name=profile_name, region_name=region_name)
             self.ec2 = session.client('ec2')
             self.ec2_resource = session.resource('ec2')
         except ProfileNotFound:
