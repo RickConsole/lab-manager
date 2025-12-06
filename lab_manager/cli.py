@@ -21,11 +21,13 @@ def cli(ctx, profile, region):
 
 
 @cli.command()
+@click.option('--profile', default=None, help='AWS profile name (default: default)')
+@click.option('--region', default=None, help='AWS region (overrides profile default)')
 @click.pass_context
-def list(ctx):
+def list(ctx, profile, region):
     """List all available labs with their instance counts and states."""
-    profile = ctx.obj['profile']
-    region = ctx.obj['region']
+    profile = profile or ctx.obj['profile']
+    region = region or ctx.obj['region']
     
     try:
         client = AWSClient(profile_name=profile, region_name=region)
@@ -51,11 +53,13 @@ def list(ctx):
 
 @cli.command()
 @click.argument('lab_name')
+@click.option('--profile', default=None, help='AWS profile name (default: default)')
+@click.option('--region', default=None, help='AWS region (overrides profile default)')
 @click.pass_context
-def status(ctx, lab_name):
+def status(ctx, lab_name, profile, region):
     """Show detailed status of instances in a specific lab."""
-    profile = ctx.obj['profile']
-    region = ctx.obj['region']
+    profile = profile or ctx.obj['profile']
+    region = region or ctx.obj['region']
     
     try:
         client = AWSClient(profile_name=profile, region_name=region)
@@ -85,11 +89,13 @@ def status(ctx, lab_name):
 
 @cli.command()
 @click.argument('lab_name')
+@click.option('--profile', default=None, help='AWS profile name (default: default)')
+@click.option('--region', default=None, help='AWS region (overrides profile default)')
 @click.pass_context
-def start(ctx, lab_name):
+def start(ctx, lab_name, profile, region):
     """Start all instances in a specific lab."""
-    profile = ctx.obj['profile']
-    region = ctx.obj['region']
+    profile = profile or ctx.obj['profile']
+    region = region or ctx.obj['region']
     
     try:
         client = AWSClient(profile_name=profile, region_name=region)
@@ -120,12 +126,14 @@ def start(ctx, lab_name):
 
 @cli.command()
 @click.argument('lab_name')
+@click.option('--profile', default=None, help='AWS profile name (default: default)')
+@click.option('--region', default=None, help='AWS region (overrides profile default)')
 @click.option('--force', is_flag=True, help='Skip confirmation prompt')
 @click.pass_context
-def stop(ctx, lab_name, force):
+def stop(ctx, lab_name, profile, region, force):
     """Stop all instances in a specific lab."""
-    profile = ctx.obj['profile']
-    region = ctx.obj['region']
+    profile = profile or ctx.obj['profile']
+    region = region or ctx.obj['region']
     
     try:
         client = AWSClient(profile_name=profile, region_name=region)
